@@ -130,59 +130,40 @@ pub struct ValidateArgs {
 #[derive(Args, Clone, Debug)]
 pub struct V1CreateArgs {
     /// Provide a builddate
-    #[arg(env = "BUILDINFO_BUILDDATE", long, value_name = "BUILDDATE")]
+    #[arg(long, value_name = "BUILDDATE")]
     pub builddate: BuildDate,
     /// Provide a builddir
-    #[arg(env = "BUILDINFO_BUILDDIR", long, value_name = "BUILDDIR")]
+    #[arg(long, value_name = "BUILDDIR")]
     pub builddir: BuildDirectory,
     /// Provide one or more buildenv
-    #[arg(
-        env = "BUILDINFO_BUILDENV",
-        long,
-        value_delimiter = ' ',
-        value_name = "BUILDENV"
-    )]
+    #[arg(long, value_delimiter = ' ', value_name = "BUILDENV")]
     pub buildenv: Vec<BuildEnvironmentOption>,
     /// Provide one or more installed
-    #[arg(
-        env = "BUILDINFO_INSTALLED",
-        long,
-        value_delimiter = ' ',
-        value_name = "INSTALLED"
-    )]
+    #[arg(long, value_delimiter = ' ', value_name = "INSTALLED")]
     pub installed: Vec<InstalledPackage>,
     /// Provide one or more options
-    #[arg(
-        env = "BUILDINFO_OPTIONS",
-        long,
-        value_delimiter = ' ',
-        value_name = "OPTIONS"
-    )]
+    #[arg(long, value_delimiter = ' ', value_name = "OPTIONS")]
     pub options: Vec<PackageOption>,
     /// Provide a packager
-    #[arg(env = "BUILDINFO_PACKAGER", long, value_name = "PACKAGER")]
+    #[arg(long, value_name = "PACKAGER")]
     pub packager: Packager,
     /// Provide a pkgarch
-    #[arg(env = "BUILDINFO_PKGARCH", long, value_name = "PKGARCH")]
+    #[arg(long, value_name = "PKGARCH")]
     pub pkgarch: Architecture,
     /// Provide a pkgbase
-    #[arg(env = "BUILDINFO_PKGBASE", long, value_name = "PKGBASE")]
+    #[arg(long, value_name = "PKGBASE")]
     pub pkgbase: Name,
     /// Provide a pkgbuild_sha256sum
-    #[arg(
-        env = "BUILDINFO_PKGBUILD_SHA256SUM",
-        long,
-        value_name = "PKGBUILD_SHA256SUM"
-    )]
+    #[arg(long, value_name = "PKGBUILD_SHA256SUM")]
     pub pkgbuild_sha256sum: String,
     /// Provide a pkgname
-    #[arg(env = "BUILDINFO_PKGNAME", long, value_name = "PKGNAME")]
+    #[arg(long, value_name = "PKGNAME")]
     pub pkgname: Name,
     /// Provide a pkgver
-    #[arg(env = "BUILDINFO_PKGVER", long, value_name = "PKGVER")]
+    #[arg(long, value_name = "PKGVER")]
     pub pkgver: FullVersion,
     /// Provide a file to write to
-    #[arg(default_value_t = OutputFile::default(), env = "BUILDINFO_OUTPUT_FILE", value_name = "FILE")]
+    #[arg(default_value_t = OutputFile::default(), value_name = "FILE")]
     pub output: OutputFile,
 }
 
@@ -206,15 +187,15 @@ pub enum CreateCommand {
         args: V1CreateArgs,
 
         /// Provide a startdir
-        #[arg(env = "BUILDINFO_STARTDIR", long, value_name = "STARTDIR")]
+        #[arg(long, value_name = "STARTDIR")]
         startdir: StartDirectory,
 
         /// Provide a buildtool
-        #[arg(env = "BUILDINFO_BUILDTOOL", long, value_name = "BUILDTOOL")]
+        #[arg(long, value_name = "BUILDTOOL")]
         buildtool: BuildTool,
 
         /// Provide a buildtoolver
-        #[arg(env = "BUILDINFO_BUILDTOOLVER", long, value_name = "BUILDTOOLVER")]
+        #[arg(long, value_name = "BUILDTOOLVER")]
         buildtoolver: BuildToolVersion,
     },
 }

@@ -11,7 +11,6 @@ use alpm_types::{SchemaVersion, semver_version::Version};
 use assert_cmd::{Command, cargo::cargo_bin_cmd};
 use insta::assert_snapshot;
 use rstest::rstest;
-use strum::Display;
 use tempfile::tempdir;
 use testresult::TestResult;
 
@@ -249,40 +248,21 @@ fn format_buildinfo_and_serialize_as_json(#[case] data: &str) -> TestResult {
         buildtoolver: Some("1:1.2.1-1-any".to_string()),
     },
 )]
+
+/// Test writing a buildinfo file.
 fn write_buildinfo(#[case] buildinfo_input: BuildInfoInput) -> TestResult {
-    // Test the buildinfo write process via environment variables.
-    test_write_buildinfo(buildinfo_input.clone(), WriteMode::Environment)?;
-    // Test the buildinfo write process via argument flags.
-    test_write_buildinfo(buildinfo_input, WriteMode::Cli)
-}
-
-/// The mode to use when writing BuildInfo data to output.
-#[derive(Display)]
-enum WriteMode {
-    #[strum(serialize = "env")]
-    Environment,
-    #[strum(serialize = "cli")]
-    Cli,
-}
-
-/// Test writing a buildinfo file either via CLI or environment variables.
-fn test_write_buildinfo(buildinfo_input: BuildInfoInput, write_mode: WriteMode) -> TestResult {
     let dir = tempdir()?;
-    let mut test_name = current()
+    let test_name = current()
         .name()
         .expect("current thread to have a name")
         .to_string()
         .replace("::", "__");
-    test_name.push_str(&format!("_via_{write_mode}"));
 
     let mut cmd = cargo_bin_cmd!("alpm-buildinfo");
     cmd.args(["create".to_string(), format!("v{}", buildinfo_input.format)])
         .current_dir(dir.path());
 
-    match write_mode {
-        WriteMode::Environment => set_buildinfo_env(&mut cmd, &buildinfo_input),
-        WriteMode::Cli => set_buildinfo_args(&mut cmd, &buildinfo_input),
-    };
+    set_buildinfo_args(&mut cmd, &buildinfo_input);
 
     cmd.assert().success();
     let file = dir.path().join(".BUILDINFO");
@@ -357,54 +337,6 @@ fn set_buildinfo_args(cmd: &mut Command, input: &BuildInfoInput) {
         }
         if let Some(ref buildtoolver) = input.buildtoolver {
             cmd.args(["--buildtoolver", buildtoolver]);
-        }
-    }
-}
-
-fn set_buildinfo_env(cmd: &mut Command, input: &BuildInfoInput) {
-    if let Some(ref builddate) = input.builddate {
-        cmd.env("BUILDINFO_BUILDDATE", builddate);
-    }
-    if let Some(ref builddir) = input.builddir {
-        cmd.env("BUILDINFO_BUILDDIR", builddir);
-    }
-    if let Some(ref buildenv) = input.buildenv {
-        cmd.env("BUILDINFO_BUILDENV", buildenv.join(" "));
-    }
-    if let Some(ref installed) = input.installed {
-        cmd.env("BUILDINFO_INSTALLED", installed.join(" "));
-    }
-    if let Some(ref options) = input.options {
-        cmd.env("BUILDINFO_OPTIONS", options.join(" "));
-    }
-    if let Some(ref packager) = input.packager {
-        cmd.env("BUILDINFO_PACKAGER", packager);
-    }
-    if let Some(ref pkgarch) = input.pkgarch {
-        cmd.env("BUILDINFO_PKGARCH", pkgarch);
-    }
-    if let Some(ref pkgbase) = input.pkgbase {
-        cmd.env("BUILDINFO_PKGBASE", pkgbase);
-    }
-    if let Some(ref pkgbuild_sha256sum) = input.pkgbuild_sha256sum {
-        cmd.env("BUILDINFO_PKGBUILD_SHA256SUM", pkgbuild_sha256sum);
-    }
-    if let Some(ref pkgname) = input.pkgname {
-        cmd.env("BUILDINFO_PKGNAME", pkgname);
-    }
-    if let Some(ref pkgver) = input.pkgver {
-        cmd.env("BUILDINFO_PKGVER", pkgver);
-    }
-
-    if let BuildInfoSchema::V2(_) = input.format {
-        if let Some(ref startdir) = input.startdir {
-            cmd.env("BUILDINFO_STARTDIR", startdir);
-        }
-        if let Some(ref buildtool) = input.buildtool {
-            cmd.env("BUILDINFO_BUILDTOOL", buildtool);
-        }
-        if let Some(ref buildtoolver) = input.buildtoolver {
-            cmd.env("BUILDINFO_BUILDTOOLVER", buildtoolver);
         }
     }
 }
