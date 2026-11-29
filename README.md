@@ -79,6 +79,14 @@ Currently the following software components are available:
 - [alpm-types]: a central library for types used by other ALPM libraries and tools
 - [python-alpm]: Python bindings for ALPM crates and the python-alpm Python library
 
+## Notable projects based on ALPM
+
+- [buildbtw]: A service for assisting Arch Linux staff with building new versions of packages.
+- [justpkg]: A suite of tools and documentation for a new package build tool
+- [sig-exchange]: Linking signatures to well-known hashes so you don't have to.
+
+Don't see your project here? Send a merge request! :)
+
 ## Contributing
 
 Please refer to the [contribution guidelines] to learn how to contribute to this project.
@@ -137,10 +145,13 @@ Contributions to this project, unless noted otherwise, are automatically license
 [alpm-srcinfo]: alpm-srcinfo/
 [alpm-types]: alpm-types/
 [archlinux-keyring]: https://gitlab.archlinux.org/archlinux/archlinux-keyring
+[buildbtw]: https://gitlab.archlinux.org/archlinux/buildbtw
 [components]: #components
 [contribution guidelines]: CONTRIBUTING.md
+[justpkg]: https://gitlab.archlinux.org/dvzrv/justpkg
 [main signing keys]: https://archlinux.org/master-keys/
 [milestones]: https://gitlab.archlinux.org/archlinux/alpm/alpm/-/milestones
 [official announcement]: https://lists.archlinux.org/archives/list/arch-dev-public@lists.archlinux.org/thread/MZLH43574GGP7QQ7RKAAIRFT5LJPCEB4/
 [pacman]: https://gitlab.archlinux.org/pacman/pacman
 [python-alpm]: python-alpm/
+[sig-exchange]: https://github.com/kpcyrd/sig-exchange
