@@ -9,6 +9,8 @@ ignore = [
     "RUSTSEC-2026-0387",
     # The rpgpie crate currently still relies on chrono, which is unmaintained for now.
     "RUSTSEC-2026-0543",
+    # We indirectly use curv25519-dalek, which has issues on nightly with AVX512. We only compile for stable Rust.
+    "RUSTSEC-2026-0620",
 ]
 unmaintained = "all"
 version = 2
