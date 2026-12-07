@@ -152,7 +152,7 @@ pub enum DownloadCmd {
         /// The domain + base path under which the mirror can be found.
         ///
         /// The mirror must support the `rsync` protocol
-        #[arg(short, long, env, default_value = "mirror.pseudoform.org/packages")]
+        #[arg(short, long, default_value = "mirror.pseudoform.org/packages")]
         mirror: String,
 
         /// Force re-extraction of the files regardless of reported changes.
@@ -171,7 +171,7 @@ pub enum DownloadCmd {
         /// The domain + base path under which the mirror can be found.
         ///
         /// The mirror must support the `rsync` protocol
-        #[arg(short, long, env, default_value = "mirror.pseudoform.org/packages")]
+        #[arg(short, long, default_value = "mirror.pseudoform.org/packages")]
         mirror: String,
 
         /// Force re-extraction of the files regardless of reported changes.
