@@ -102,94 +102,93 @@ pub struct ValidateArgs {
 #[derive(Args, Clone, Debug)]
 pub struct CommonCreateArgs {
     /// The package file name.
-    #[arg(env = "ALPM_REPO_DESC_FILENAME", long)]
+    #[arg(long)]
     pub filename: PackageFileName,
 
     /// The package name.
-    #[arg(env = "ALPM_REPO_DESC_NAME", long)]
+    #[arg(long)]
     pub name: Name,
 
     /// The name of the package base, from which this package originates.
-    #[arg(env = "ALPM_REPO_DESC_BASE", long)]
+    #[arg(long)]
     pub base: PackageBaseName,
 
     /// The version of the package.
-    #[arg(env = "ALPM_REPO_DESC_VERSION", long)]
+    #[arg(long)]
     pub version: FullVersion,
 
     /// The description of the package.
-    #[arg(env = "ALPM_REPO_DESC_DESC", long)]
+    #[arg(long)]
     pub description: Option<PackageDescription>,
 
     /// The groups this package belongs to.
-    #[arg(env = "ALPM_REPO_DESC_GROUPS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub groups: Vec<Group>,
 
     /// The compressed size of the package in bytes.
-    #[arg(env = "ALPM_REPO_DESC_CSIZE", long)]
+    #[arg(long)]
     pub csize: CompressedSize,
 
     /// The size of the uncompressed and unpacked package contents in bytes.
-    #[arg(env = "ALPM_REPO_DESC_ISIZE", long)]
+    #[arg(long)]
     pub isize: InstalledSize,
 
     /// The SHA256 checksum of the package file.
-    #[arg(env = "ALPM_REPO_DESC_SHA256SUM", long)]
+    #[arg(long)]
     pub sha256sum: Sha256Checksum,
 
     /// The optional URL associated with the package.
-    #[arg(env = "ALPM_REPO_DESC_URL", long)]
+    #[arg(long)]
     pub url: Option<Url>,
 
     /// Set of licenses under which the package is distributed.
-    #[arg(env = "ALPM_REPO_DESC_LICENSE", long)]
+    #[arg(long)]
     pub license: Vec<License>,
 
     /// The architecture of the package.
-    #[arg(env = "ALPM_REPO_DESC_ARCH", long)]
+    #[arg(long)]
     pub arch: Architecture,
 
     /// The date at wchich the build of the package started.
-    #[arg(env = "ALPM_REPO_DESC_BUILDDATE", long)]
+    #[arg(long)]
     pub builddate: BuildDate,
 
     /// The User ID of the entity, that built the package.
-    #[arg(env = "ALPM_REPO_DESC_PACKAGER", long)]
+    #[arg(long)]
     pub packager: Packager,
 
     /// Virtual components or packages that this package replaces upon installation.
-    #[arg(env = "ALPM_REPO_DESC_REPLACES", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub replaces: Vec<PackageRelation>,
 
     /// Virtual components or packages that this package conflicts with.
-    #[arg(env = "ALPM_REPO_DESC_CONFLICTS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub conflicts: Vec<PackageRelation>,
 
     /// Virtual components or packages that this package provides.
-    #[arg(env = "ALPM_REPO_DESC_PROVIDES", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub provides: Vec<RelationOrSoname>,
 
     /// Run-time dependencies required by the package.
-    #[arg(env = "ALPM_REPO_DESC_DEPENDS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub depends: Vec<RelationOrSoname>,
 
     /// Optional dependencies that are not strictly required by the package.
     ///
     /// Note: uses comma as value delimiter. If you need optional dependencies with descriptions
     /// that contain commas, use multiple arguments with quoted values.
-    #[arg(env = "ALPM_REPO_DESC_OPTDEPENDS", long, value_delimiter = ',')]
+    #[arg(long, value_delimiter = ',')]
     pub optdepends: Vec<OptionalDependency>,
 
     /// Dependencies for building the upstream software of the package.
-    #[arg(env = "ALPM_REPO_DESC_MAKEDEPENDS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub makedepends: Vec<PackageRelation>,
 
     /// A dependency for running tests of the package's upstream project.
-    #[arg(env = "ALPM_REPO_DESC_CHECKDEPENDS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub checkdepends: Vec<PackageRelation>,
 
     /// The output file.
-    #[arg(env = "ALPM_REPO_DESC_OUTPUT_FILE")]
     pub output: Option<PathBuf>,
 }
 
@@ -203,11 +202,11 @@ pub enum CreateCommand {
         common: CommonCreateArgs,
 
         /// The MD5 checksum of the package file.
-        #[arg(env = "ALPM_REPO_DESC_MD5SUM", long)]
+        #[arg(long)]
         md5sum: Md5Checksum,
 
         /// The base64-encoded OpenPGP detached signature of the package file.
-        #[arg(env = "ALPM_REPO_DESC_PGPSIG", long)]
+        #[arg(long)]
         pgpsig: Base64OpenPGPSignature,
     },
 
@@ -218,7 +217,7 @@ pub enum CreateCommand {
         common: CommonCreateArgs,
 
         /// The base64-encoded OpenPGP detached signature of the package file.
-        #[arg(env = "ALPM_REPO_DESC_PGPSIG", long)]
+        #[arg(long)]
         pgpsig: Option<Base64OpenPGPSignature>,
     },
 }
