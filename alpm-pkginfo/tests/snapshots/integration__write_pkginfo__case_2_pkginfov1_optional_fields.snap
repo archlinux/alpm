@@ -1,7 +1,6 @@
 ---
 source: alpm-pkginfo/tests/integration.rs
 expression: pkg_info.to_string()
-snapshot_kind: text
 ---
 pkgname = example
 pkgbase = example

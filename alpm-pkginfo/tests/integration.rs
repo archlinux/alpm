@@ -275,19 +275,6 @@ fn pkginfo_optional_fields(xdata: Option<Vec<String>>) -> PackageInfoInput {
 
 #[rstest]
 #[case::pkginfov1_all_fields(pkginfo_all_fields(None))]
-#[case::pkginfov1_optional_fields_with_cli(pkginfo_optional_fields(None))]
-#[case::pkginfov2_all_fields(
-    pkginfo_all_fields(Some( vec!["pkgtype=pkg".to_string()]))
-)]
-#[case::pkginfov2_optional_fields(
-    pkginfo_optional_fields(Some( vec!["pkgtype=pkg".to_string()]))
-)]
-fn write_pkginfo_via_cli(#[case] pkginfo_input: PackageInfoInput) -> TestResult {
-    test_write_pkginfo(pkginfo_input, WriteMode::Cli)
-}
-
-#[rstest]
-#[case::pkginfov1_all_fields(pkginfo_all_fields(None))]
 #[case::pkginfov1_optional_fields(pkginfo_optional_fields(None))]
 #[case::pkginfov2_all_fields(
     pkginfo_all_fields(Some( vec!["pkgtype=pkg".to_string()]))
@@ -295,18 +282,7 @@ fn write_pkginfo_via_cli(#[case] pkginfo_input: PackageInfoInput) -> TestResult 
 #[case::pkginfov2_optional_fields(
     pkginfo_optional_fields(Some( vec!["pkgtype=pkg".to_string()]))
 )]
-fn write_pkginfo_via_env(#[case] pkginfo_input: PackageInfoInput) -> TestResult {
-    test_write_pkginfo(pkginfo_input, WriteMode::Environment)
-}
-
-/// The mode to use when writing PackageInfo data to output.
-enum WriteMode {
-    Environment,
-    Cli,
-}
-
-/// Test writing a pkginfo file either via CLI or environment variables.
-fn test_write_pkginfo(pkginfo_input: PackageInfoInput, write_mode: WriteMode) -> TestResult {
+fn write_pkginfo(#[case] pkginfo_input: PackageInfoInput) -> TestResult {
     let test_name = current()
         .name()
         .expect("the current thread has a name")
@@ -324,10 +300,7 @@ fn test_write_pkginfo(pkginfo_input: PackageInfoInput, write_mode: WriteMode) ->
     ])
     .current_dir(dir.path());
 
-    match write_mode {
-        WriteMode::Environment => set_pkginfo_env(&mut cmd, &pkginfo_input),
-        WriteMode::Cli => set_pkginfo_args(&mut cmd, &pkginfo_input),
-    };
+    set_pkginfo_args(&mut cmd, &pkginfo_input);
 
     cmd.assert().success();
     let file = dir.path().join(".PKGINFO");
@@ -414,51 +387,5 @@ fn set_pkginfo_args(cmd: &mut Command, input: &PackageInfoInput) {
         for data in xdata.iter() {
             cmd.args(["--xdata", data]);
         }
-    }
-}
-
-fn set_pkginfo_env(cmd: &mut Command, input: &PackageInfoInput) {
-    cmd.env("PKGINFO_PKGNAME", &input.pkgname);
-    cmd.env("PKGINFO_PKGBASE", &input.pkgbase);
-    cmd.env("PKGINFO_PKGVER", &input.pkgver);
-    cmd.env("PKGINFO_PKGDESC", &input.pkgdesc);
-    cmd.env("PKGINFO_URL", &input.url);
-    cmd.env("PKGINFO_BUILDDATE", &input.builddate);
-    cmd.env("PKGINFO_PACKAGER", &input.packager);
-    cmd.env("PKGINFO_SIZE", &input.size);
-    cmd.env("PKGINFO_ARCH", &input.arch);
-    // Only set a simple license
-    if let Some(ref license) = input.license {
-        cmd.env("PKGINFO_LICENSE", license.first().expect("one license"));
-    }
-    if let Some(ref replaces) = input.replaces {
-        cmd.env("PKGINFO_REPLACES", replaces.join(" "));
-    }
-    if let Some(ref group) = input.group {
-        cmd.env("PKGINFO_GROUP", group.join(" "));
-    }
-    if let Some(ref conflict) = input.conflict {
-        cmd.env("PKGINFO_CONFLICT", conflict.join(" "));
-    }
-    if let Some(ref provides) = input.provides {
-        cmd.env("PKGINFO_PROVIDES", provides.join(" "));
-    }
-    if let Some(ref backup) = input.backup {
-        cmd.env("PKGINFO_BACKUP", backup.join(" "));
-    }
-    if let Some(ref depend) = input.depend {
-        cmd.env("PKGINFO_DEPEND", depend.join(" "));
-    }
-    if let Some(ref optdepend) = input.optdepend {
-        cmd.env("PKGINFO_OPTDEPEND", optdepend.join(","));
-    }
-    if let Some(ref makedepend) = input.makedepend {
-        cmd.env("PKGINFO_MAKEDEPEND", makedepend.join(" "));
-    }
-    if let Some(ref checkdepend) = input.checkdepend {
-        cmd.env("PKGINFO_CHECKDEPEND", checkdepend.join(" "));
-    }
-    if let Some(ref xdata) = input.xdata {
-        cmd.env("PKGINFO_XDATA", xdata.join(" "));
     }
 }

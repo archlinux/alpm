@@ -152,134 +152,89 @@ pub struct V1CreateArgs {
     /// The pkgname to use in the PKGINFO
     ///
     /// The pkgname must follow the alpm-package-name format (see `man 7 alpm-package-name`).
-    #[arg(env = "PKGINFO_PKGNAME", long, value_name = "PKGNAME")]
+    #[arg(long, value_name = "PKGNAME")]
     pub pkgname: Name,
 
     /// The pkgbase to use in the PKGINFO
     ///
     /// The pkgbase must follow the alpm-package-name format (see `man 7 alpm-package-name`).
-    #[arg(env = "PKGINFO_PKGBASE", long, value_name = "PKGBASE")]
+    #[arg(long, value_name = "PKGBASE")]
     pub pkgbase: Name,
 
     /// The pkgver to use in the PKGINFO
     ///
     /// The pkgver value must follow the alpm-pkgver format (see `man 7 alpm-pkgver`).
-    #[arg(env = "PKGINFO_PKGVER", long, value_name = "PKGVER")]
+    #[arg(long, value_name = "PKGVER")]
     pub pkgver: FullVersion,
 
     /// The package description to use in the PKGINFO
     ///
     /// The value must follow the format described in the PKGINFO format (see `man 5 PKGINFO`).
-    #[arg(env = "PKGINFO_PKGDESC", long, value_name = "PKGDESC")]
+    #[arg(long, value_name = "PKGDESC")]
     pub pkgdesc: PackageDescription,
 
     /// Provide a url
-    #[arg(env = "PKGINFO_URL", long, value_name = "URL")]
+    #[arg(long, value_name = "URL")]
     pub url: Url,
 
     /// Provide a builddate
-    #[arg(env = "PKGINFO_BUILDDATE", long, value_name = "BUILDDATE")]
+    #[arg(long, value_name = "BUILDDATE")]
     pub builddate: BuildDate,
 
     /// Provide a packager
-    #[arg(env = "PKGINFO_PACKAGER", long, value_name = "PACKAGER")]
+    #[arg(long, value_name = "PACKAGER")]
     pub packager: Packager,
 
     /// Provide a size
-    #[arg(env = "PKGINFO_SIZE", long, value_name = "SIZE")]
+    #[arg(long, value_name = "SIZE")]
     pub size: InstalledSize,
 
     /// Provide a architecture
-    #[arg(env = "PKGINFO_ARCH", long, value_name = "ARCH")]
+    #[arg(long, value_name = "ARCH")]
     pub arch: Architecture,
 
     /// Provide one or more licenses
-    #[arg(env = "PKGINFO_LICENSE", long, value_name = "LICENSE")]
+    #[arg(long, value_name = "LICENSE")]
     pub license: Vec<License>,
 
     /// Provide one or more replaces
-    #[arg(
-        env = "PKGINFO_REPLACES",
-        value_delimiter = ' ',
-        long,
-        value_name = "REPLACES"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "REPLACES")]
     pub replaces: Vec<PackageRelation>,
 
     /// Provide one or more groups
-    #[arg(
-        env = "PKGINFO_GROUP",
-        value_delimiter = ' ',
-        long,
-        value_name = "GROUP"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "GROUP")]
     pub group: Vec<Group>,
 
     /// Provide one or more conflicts
-    #[arg(
-        env = "PKGINFO_CONFLICT",
-        value_delimiter = ' ',
-        long,
-        value_name = "CONFLICT"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "CONFLICT")]
     pub conflict: Vec<PackageRelation>,
 
     /// Provide one or more provides
-    #[arg(
-        env = "PKGINFO_PROVIDES",
-        value_delimiter = ' ',
-        long,
-        value_name = "PROVIDES"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "PROVIDES")]
     pub provides: Vec<RelationOrSoname>,
 
     /// Provide one or more backups
-    #[arg(
-        env = "PKGINFO_BACKUP",
-        value_delimiter = ' ',
-        long,
-        value_name = "BACKUP"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "BACKUP")]
     pub backup: Vec<Backup>,
 
     /// Provide one or more depends
-    #[arg(
-        env = "PKGINFO_DEPEND",
-        value_delimiter = ' ',
-        long,
-        value_name = "DEPEND"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "DEPEND")]
     pub depend: Vec<RelationOrSoname>,
 
     /// Provide one or more optdepend
-    #[arg(
-        env = "PKGINFO_OPTDEPEND",
-        value_delimiter = ',',
-        long,
-        value_name = "OPTDEPEND"
-    )]
+    #[arg(value_delimiter = ',', long, value_name = "OPTDEPEND")]
     pub optdepend: Vec<OptionalDependency>,
 
     /// Provide one or more makedepend
-    #[arg(
-        env = "PKGINFO_MAKEDEPEND",
-        value_delimiter = ' ',
-        long,
-        value_name = "MAKEDEPEND"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "MAKEDEPEND")]
     pub makedepend: Vec<PackageRelation>,
 
     /// Provide one or more checkdepend
-    #[arg(
-        env = "PKGINFO_CHECKDEPEND",
-        value_delimiter = ' ',
-        long,
-        value_name = "CHECKDEPEND"
-    )]
+    #[arg(value_delimiter = ' ', long, value_name = "CHECKDEPEND")]
     pub checkdepend: Vec<PackageRelation>,
 
     /// An optional custom file to write to
-    #[arg(default_value_t = OutputFile::default(), env = "PKGINFO_OUTPUT_FILE", value_name = "FILE")]
+    #[arg(default_value_t = OutputFile::default(), value_name = "FILE")]
     pub output: OutputFile,
 }
 
@@ -303,7 +258,7 @@ pub enum CreateCommand {
         args: V1CreateArgs,
 
         /// Provide one or more Xdata
-        #[arg(env = "PKGINFO_XDATA", long, value_name = "XDATA")]
+        #[arg(long, value_name = "XDATA")]
         xdata: Vec<ExtraDataEntry>,
     },
 }
