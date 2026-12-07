@@ -100,64 +100,63 @@ pub struct ValidateArgs {
 #[derive(Args, Clone, Debug)]
 pub struct V1CreateArgs {
     /// The package name.
-    #[arg(env = "ALPM_DB_DESC_NAME", long)]
+    #[arg(long)]
     pub name: Name,
 
     /// The package version.
-    #[arg(env = "ALPM_DB_DESC_VERSION", long)]
+    #[arg(long)]
     pub version: FullVersion,
 
     /// The package base.
-    #[arg(env = "ALPM_DB_DESC_BASE", long)]
+    #[arg(long)]
     pub base: PackageBaseName,
 
     /// The package description.
     ///
     /// If not provided, an empty string is used.
-    #[arg(env = "ALPM_DB_DESC_DESC", long)]
+    #[arg(long)]
     pub description: Option<PackageDescription>,
 
     /// The package URL.
-    #[arg(env = "ALPM_DB_DESC_URL", long)]
+    #[arg(long)]
     pub url: Option<Url>,
 
     /// The package architecture.
-    #[arg(env = "ALPM_DB_DESC_ARCH", long)]
+    #[arg(long)]
     pub arch: Architecture,
 
     /// The package build date.
-    #[arg(env = "ALPM_DB_DESC_BUILDDATE", long)]
+    #[arg(long)]
     pub builddate: BuildDate,
 
     /// The package install date.
-    #[arg(env = "ALPM_DB_DESC_INSTALLDATE", long)]
+    #[arg(long)]
     pub installdate: BuildDate,
 
     /// The packager.
-    #[arg(env = "ALPM_DB_DESC_PACKAGER", long)]
+    #[arg(long)]
     pub packager: Packager,
 
     /// The installed size.
-    #[arg(env = "ALPM_DB_DESC_SIZE", long)]
+    #[arg(long)]
     pub size: InstalledSize,
 
     /// The package groups.
-    #[arg(env = "ALPM_DB_DESC_GROUPS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub groups: Vec<Group>,
 
     /// The package install reason.
     ///
     /// If unset, assumes an install reason of "0" (explicitly installed).
-    #[arg(env = "ALPM_DB_DESC_REASON", long)]
+    #[arg(long)]
     pub reason: Option<PackageInstallReason>,
 
     /// The package licenses.
-    #[arg(env = "ALPM_DB_DESC_LICENSE", long)]
+    #[arg(long)]
     pub license: Vec<License>,
 
     /// The package validation methods.
     #[arg(
-        env = "ALPM_DB_DESC_VALIDATION",
         long,
         value_delimiter = ' ',
         num_args = 1..,
@@ -166,29 +165,28 @@ pub struct V1CreateArgs {
     pub validation: Vec<PackageValidation>,
 
     /// The replaces.
-    #[arg(env = "ALPM_DB_DESC_REPLACES", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub replaces: Vec<PackageRelation>,
 
     /// The dependencies.
-    #[arg(env = "ALPM_DB_DESC_DEPENDS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub depends: Vec<RelationOrSoname>,
 
     /// The optional dependencies.
     ///
     /// Note: uses comma as value delimiter. Optional dependency descriptions can't contain commas.
-    #[arg(env = "ALPM_DB_DESC_OPTDEPENDS", long, value_delimiter = ',')]
+    #[arg(long, value_delimiter = ',')]
     pub optdepends: Vec<OptionalDependency>,
 
     /// The conflicts.
-    #[arg(env = "ALPM_DB_DESC_CONFLICTS", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub conflicts: Vec<PackageRelation>,
 
     /// The provides.
-    #[arg(env = "ALPM_DB_DESC_PROVIDES", long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ')]
     pub provides: Vec<RelationOrSoname>,
 
     /// The output file.
-    #[arg(env = "ALPM_DB_DESC_OUTPUT_FILE")]
     pub output: Option<PathBuf>,
 }
 
@@ -209,12 +207,7 @@ pub enum CreateCommand {
         args: V1CreateArgs,
 
         /// Structured extra metadata
-        #[arg(
-            env = "ALPM_DB_DESC_XDATA",
-            long,
-            value_delimiter = ' ',
-            required = true
-        )]
+        #[arg(long, value_delimiter = ' ', required = true)]
         xdata: Vec<ExtraDataEntry>,
     },
 }

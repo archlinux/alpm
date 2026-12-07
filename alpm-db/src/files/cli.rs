@@ -42,7 +42,6 @@ pub enum Command {
     Create {
         /// The directory to read from.
         #[arg(
-            env = "ALPM_DB_FILES_CREATE_INPUT_DIR",
             help = t!("cli-create-input-dir-help"),
             value_name = "INPUT_DIR"
         )]
@@ -50,7 +49,6 @@ pub enum Command {
 
         /// A file path to write to instead of stdout.
         #[arg(
-            env = "ALPM_DB_FILES_CREATE_OUTPUT",
             help = t!("cli-output-help"),
             long_help = t!("cli-output-long-help"),
             long,
@@ -65,7 +63,6 @@ pub enum Command {
     Format {
         /// An input file to read from.
         #[arg(
-            env = "ALPM_DB_FILES_FORMAT_INPUT_FILE",
             help = t!("cli-input-file-help"),
             long,
             long_help = t!("cli-input-file-long-help"),
@@ -76,7 +73,6 @@ pub enum Command {
 
         /// Set the output format.
         #[arg(
-            env = "ALPM_DB_FILES_FORMAT_OUTPUT_FORMAT",
             help = t!("cli-format-format-help"),
             short,
             long,
@@ -87,7 +83,6 @@ pub enum Command {
 
         /// A file path to write to instead of stdout.
         #[arg(
-            env = "ALPM_DB_FILES_FORMAT_OUTPUT",
             help = t!("cli-output-help"),
             long,
             short,
@@ -97,7 +92,6 @@ pub enum Command {
 
         /// Determines whether the output will be displayed in a pretty non-minimized fashion.
         #[arg(
-            env = "ALPM_DB_FILES_FORMAT_PRETTY",
             help = t!("cli-format-pretty-help"),
             long,
             long_help = t!("cli-format-pretty-long-help"),
@@ -111,7 +105,6 @@ pub enum Command {
     Validate {
         /// An input file to read from.
         #[arg(
-            env = "ALPM_DB_FILES_VALIDATE_INPUT_FILE",
             help = t!("cli-input-file-help"),
             long,
             long_help = t!("cli-input-file-long-help"),
