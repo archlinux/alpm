@@ -49,12 +49,7 @@ alpm-pkginfo = { path = "./alpm-pkginfo", version = "0.7.0" }
 alpm-srcinfo = { path = "./alpm-srcinfo", version = "0.7.0" }
 alpm-types = { path = "./alpm-types", version = "0.14.0" }
 assert_cmd = "2.0.11"
-clap = { version = "4.5.19", features = [
-    "derive",
-    "env",
-    "string",
-    "wrap_help",
-] }
+clap = { version = "4.5.19", features = ["derive", "string", "wrap_help"] }
 clap-verbosity-flag = "3.0.4"
 colored = "3"
 criterion = { version = "0.8" }
