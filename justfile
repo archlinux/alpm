@@ -429,14 +429,14 @@ build-book:
     # move rust docs to their own namespaced dir
     mkdir -p "$rustdoc_dir"
     for name in "${workspace_members[@]}"; do
-        cp -r "$cargo_target_dir/doc/${name//-/_}" "$rustdoc_dir"
+        cp --recursive "$cargo_target_dir/doc/${name//-/_}" "$rustdoc_dir"
     done
 
     # move python docs
-    cp -r "$cargo_target_dir/pdoc/" "$output_dir/docs/pdoc"
+    cp --recursive "$cargo_target_dir/pdoc/" "$output_dir/docs/pdoc"
 
-    cp -r "$cargo_target_dir/doc/"{search.*,src,static.files,trait.impl,type.impl} "$rustdoc_dir"
-    cp -r "$cargo_target_dir/doc/"*.{js,html} "$rustdoc_dir"
+    cp --recursive "$cargo_target_dir/doc/"{search.*,src,static.files,trait.impl,type.impl} "$rustdoc_dir"
+    cp --recursive "$cargo_target_dir/doc/"*.{js,html} "$rustdoc_dir"
 
     if [[ ! -f "alpm-lint-website/themes/linkita/theme.toml" ]]; then
         echo "The alpm-lint-website linkita submodule does not exist"
@@ -445,7 +445,7 @@ build-book:
     fi
 
     just --justfile alpm-lint-website/justfile build
-    cp -r alpm-lint-website/public "$output_dir/docs/lints"
+    cp --recursive alpm-lint-website/public "$output_dir/docs/lints"
 
     lychee --root-dir "$output_dir/docs" "$output_dir/docs/api-docs/"
 
