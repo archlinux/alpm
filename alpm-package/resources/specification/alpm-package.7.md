@@ -61,9 +61,13 @@ The following files must be present at the root of an ALPM based package:
 
 The above files provide relevant metadata for the installation, upgrade and uninstallation of packages on a target system (see **alpm-package-relation** for details on dependency resolution), as well as reproducibly building a bit-by-bit identical package from the same sources (see **reproducible builds**[2]).
 
-## Scripts
+## Script
 
 Optionally, an **alpm-install-scriptlet** named `.INSTALL` may be present at the root of an ALPM based package.
+
+## Changelog
+
+Optionally, an **alpm-package-changelog** named `.CHANGELOG` may be present at the root of an ALPM based package.
 
 ## Data
 
