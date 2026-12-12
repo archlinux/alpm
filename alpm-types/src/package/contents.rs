@@ -8,6 +8,12 @@ use std::str::FromStr;
 /// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
 pub const INSTALL_SCRIPTLET_FILE_NAME: &str = ".INSTALL";
 
+/// The name of an [alpm-package-changelog] file in an [alpm-package].
+///
+/// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
+/// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
+pub const CHANGELOG_FILE_NAME: &str = ".CHANGELOG";
+
 /// The name of a required metadata file in an [alpm-package].
 ///
 /// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
