@@ -1,8 +1,7 @@
 //! Reading tarballs.
 
 use std::{
-    fmt,
-    fmt::Debug,
+    fmt::{self, Debug},
     fs::File,
     io::Read,
     path::{Path, PathBuf},
@@ -130,12 +129,27 @@ impl TryFrom<PathBuf> for TarballReader<'_> {
     }
 }
 
+/// The state of the header data of a [`TarballEntry`].
+#[derive(Clone, Copy, Debug)]
+pub enum EntryHeaderData {
+    /// The header has been read to a byte vector.
+    Read([u8; 16]),
+
+    /// The header has not yet been read.
+    Unread,
+
+    /// The header can no longer be read.
+    Unreadable,
+}
+
 /// An entry in a tarball.
 pub struct TarballEntry<'a, 'c> {
     /// The path of the entry in the archive.
     path: PathBuf,
     /// The raw tar entry.
     entry: Entry<'a, CompressionDecoder<'c>>,
+
+    header: EntryHeaderData,
 }
 
 impl Debug for TarballEntry<'_, '_> {
@@ -151,6 +165,34 @@ impl<'a, 'c> TarballEntry<'a, 'c> {
     /// Returns the path of the entry in the archive.
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Reads the file header bytes of the tarball entry data and returns it.
+    ///
+    /// # Note
+    ///
+    /// This only reads the header bytes, if no other reads have taken place on the [`TarballEntry`]
+    /// yet, else it returns [`EntryHeaderData::Unreadable`].
+    ///
+    /// If the header bytes have been read already, this data is returned.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error, if the first 16 bytes of the entry cannot be read.
+    pub fn read_header(&mut self) -> Result<EntryHeaderData, Error> {
+        if matches!(self.header, EntryHeaderData::Unread) {
+            // Read 16 bytes for checking the header
+            let mut header = [0u8; 16];
+            self.entry
+                .read_exact(&mut header)
+                .map_err(|source| Error::IoRead {
+                    context: format!("reading the header of tarball entry {:?}", self.path),
+                    source,
+                })?;
+            self.header = EntryHeaderData::Read(header);
+        }
+
+        Ok(self.header)
     }
 
     /// Returns the content of the entry.
@@ -236,10 +278,23 @@ impl Read for TarballEntry<'_, '_> {
     ///
     /// Delegates to [`Entry::read`].
     ///
+    /// # Note
+    ///
+    /// Automatically considers any previously read header bytes (see [`Self::read_header`]), before
+    /// delegating to [`Entry::read`].
+    ///
     /// # Errors
     ///
     /// Returns an error if reading from the entry fails.
     fn read(&mut self, buf: &mut [u8]) -> Result<usize, std::io::Error> {
+        match &self.header {
+            EntryHeaderData::Read(data) => {
+                data.as_slice().read(buf)?;
+            }
+            EntryHeaderData::Unread => self.header = EntryHeaderData::Unreadable,
+            EntryHeaderData::Unreadable => {}
+        }
+
         self.entry.read(buf)
     }
 }
@@ -282,7 +337,11 @@ impl<'a, 'c> Iterator for TarballEntries<'a, 'c> {
                 })?
                 .to_path_buf();
 
-            Ok(TarballEntry { path, entry })
+            Ok(TarballEntry {
+                path,
+                entry,
+                header: EntryHeaderData::Unread,
+            })
         })
     }
 }
