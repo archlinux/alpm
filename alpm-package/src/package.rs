@@ -689,18 +689,17 @@ impl<'c> PackageReader<'c> {
     }
 
     fn is_scriplet_file(entry: &TarballEntry) -> bool {
-        let path = entry.path().to_string_lossy();
-        path.as_ref() == INSTALL_SCRIPTLET_FILE_NAME
+        entry.path().as_os_str() == INSTALL_SCRIPTLET_FILE_NAME
     }
 
     fn is_metadata_file(entry: &TarballEntry) -> bool {
-        let metadata_file_names = [
+        [
             MetadataFileName::PackageInfo.as_ref(),
             MetadataFileName::BuildInfo.as_ref(),
             MetadataFileName::Mtree.as_ref(),
-        ];
-        let path = entry.path().to_string_lossy();
-        metadata_file_names.contains(&path.as_ref())
+        ]
+        .iter()
+        .any(|metadata_file| *metadata_file == entry.path().as_os_str())
     }
 
     fn is_data_file(entry: &TarballEntry) -> bool {
