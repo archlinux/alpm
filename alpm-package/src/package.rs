@@ -15,7 +15,13 @@ use alpm_common::{InputPaths, MetadataFile};
 use alpm_compress::tarball::{TarballBuilder, TarballEntries, TarballEntry, TarballReader};
 use alpm_mtree::Mtree;
 use alpm_pkginfo::PackageInfo;
-use alpm_types::{INSTALL_SCRIPTLET_FILE_NAME, MetadataFileName, PackageError, PackageFileName};
+use alpm_types::{
+    CHANGELOG_FILE_NAME,
+    INSTALL_SCRIPTLET_FILE_NAME,
+    MetadataFileName,
+    PackageError,
+    PackageFileName,
+};
 use fluent_i18n::t;
 use log::debug;
 
@@ -695,6 +701,13 @@ impl<'c> PackageReader<'c> {
         entry.path().as_os_str() == INSTALL_SCRIPTLET_FILE_NAME
     }
 
+    /// Checks whether an `entry` has the name of an [alpm-package-changelog].
+    ///
+    /// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
+    fn is_changelog_file(entry: &TarballEntry) -> bool {
+        entry.path().as_os_str() == CHANGELOG_FILE_NAME
+    }
+
     /// Checks whether an `entry` has the name of a [`MetadataFileName`] variant.
     fn is_metadata_file(entry: &TarballEntry) -> bool {
         [
@@ -713,11 +726,15 @@ impl<'c> PackageReader<'c> {
     /// This ensures, that `entry` is none of the following:
     ///
     /// - an [alpm-install-scriptlet]
+    /// - an [alpm-package-changelog]
     /// - a variant of [`MetadataFileName`]
     ///
     /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
+    /// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
     fn is_data_file(entry: &TarballEntry) -> bool {
-        !Self::is_scriplet_file(entry) && !Self::is_metadata_file(entry)
+        !Self::is_scriplet_file(entry)
+            && !Self::is_changelog_file(entry)
+            && !Self::is_metadata_file(entry)
     }
 
     /// Returns an iterator over the raw entries of the package's tar archive.
