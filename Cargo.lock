@@ -245,6 +245,7 @@ dependencies = [
  "alpm-types",
  "filetime",
  "fluent-i18n",
+ "goblin",
  "log",
  "rstest",
  "simplelog",

@@ -19,6 +19,7 @@ alpm-mtree.workspace = true
 alpm-pkginfo.workspace = true
 alpm-types.workspace = true
 fluent-i18n.workspace = true
+goblin = "0.10.7"
 log.workspace = true
 tar.workspace = true
 thiserror.workspace = true

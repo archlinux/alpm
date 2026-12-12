@@ -12,7 +12,13 @@ use std::{
 
 use alpm_buildinfo::BuildInfo;
 use alpm_common::{InputPaths, MetadataFile};
-use alpm_compress::tarball::{TarballBuilder, TarballEntries, TarballEntry, TarballReader};
+use alpm_compress::tarball::{
+    EntryHeaderData,
+    TarballBuilder,
+    TarballEntries,
+    TarballEntry,
+    TarballReader,
+};
 use alpm_mtree::Mtree;
 use alpm_pkginfo::PackageInfo;
 use alpm_types::{
@@ -23,7 +29,8 @@ use alpm_types::{
     PackageFileName,
 };
 use fluent_i18n::t;
-use log::debug;
+use goblin::{Hint, peek_bytes};
+use log::{debug, trace};
 
 use crate::{OutputDir, PackageCreationConfig};
 
@@ -849,6 +856,71 @@ impl<'tarball_reader> PackageReader<'tarball_reader> {
                 if !Self::is_data_file(&entry) {
                     return Ok(None);
                 }
+                Ok(Some(entry))
+            })();
+            filter.transpose()
+        }))
+    }
+
+    /// Returns an iterator over the data files of the [alpm-package] archive that are [ELF] files.
+    ///
+    /// This iterator yields the path and contents of each [ELF] data file of a package archive in
+    /// the form of a [`TarballEntry`].
+    ///
+    /// # Notes
+    ///
+    /// This iterator filters out the known non-data files [PKGINFO], [BUILDINFO], [ALPM-MTREE],
+    /// [alpm-install-scriplet] and [alpm-package-changelog].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if
+    ///
+    /// - reading the package data entries fails (see [`Self::data_entries`])
+    /// - reading a package data entry fails
+    ///
+    /// [ALPM-MTREE]: https://alpm.archlinux.page/specifications/ALPM-MTREE.5.html
+    /// [BUILDINFO]: https://alpm.archlinux.page/specifications/BUILDINFO.5.html
+    /// [ELF]: https://en.wikipedia.org/wiki/Executable_and_Linkable_Format
+    /// [PKGINFO]: https://alpm.archlinux.page/specifications/PKGINFO.5.html
+    /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
+    /// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
+    /// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
+    pub fn elf_entries<'package_reader>(
+        &'package_reader mut self,
+    ) -> Result<
+        impl Iterator<Item = Result<TarballEntry<'package_reader, 'tarball_reader>, crate::Error>>,
+        crate::Error,
+    > {
+        let entries = self.data_entries()?;
+
+        Ok(entries.filter_map(move |entry| {
+            let filter = (|| {
+                let entry = {
+                    let mut entry = entry?;
+                    debug!("Package entry: {:?}", entry.path());
+
+                    let header = match entry.read_header() {
+                        Ok(EntryHeaderData::Read(header)) => header,
+                        Ok(EntryHeaderData::Unreadable) => {
+                            trace!("⤷ Entry has already been read otherwise.");
+                            return Ok(None);
+                        }
+                        _ => return Ok(None),
+                    };
+
+                    // Check the header for an ELF file
+                    if let Ok(Hint::Elf(_)) = peek_bytes(&header) {
+                        trace!("⤷ File header: {header:?}");
+                        debug!("⤷ Found ELF file.");
+                    } else {
+                        trace!("⤷ Not an ELF file, skipping...");
+                        return Ok(None);
+                    };
+
+                    entry
+                };
+
                 Ok(Some(entry))
             })();
             filter.transpose()
