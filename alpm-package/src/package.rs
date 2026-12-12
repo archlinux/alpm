@@ -688,10 +688,14 @@ impl<'c> PackageReader<'c> {
         Self(tarball_reader)
     }
 
+    /// Checks whether an `entry` has the name of an [alpm-install-scriplet].
+    ///
+    /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
     fn is_scriplet_file(entry: &TarballEntry) -> bool {
         entry.path().as_os_str() == INSTALL_SCRIPTLET_FILE_NAME
     }
 
+    /// Checks whether an `entry` has the name of a [`MetadataFileName`] variant.
     fn is_metadata_file(entry: &TarballEntry) -> bool {
         [
             MetadataFileName::PackageInfo.as_ref(),
@@ -702,6 +706,16 @@ impl<'c> PackageReader<'c> {
         .any(|metadata_file| *metadata_file == entry.path().as_os_str())
     }
 
+    /// Checks whether an `entry` is considered to be a data file.
+    ///
+    /// # Note
+    ///
+    /// This ensures, that `entry` is none of the following:
+    ///
+    /// - an [alpm-install-scriptlet]
+    /// - a variant of [`MetadataFileName`]
+    ///
+    /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
     fn is_data_file(entry: &TarballEntry) -> bool {
         !Self::is_scriplet_file(entry) && !Self::is_metadata_file(entry)
     }
