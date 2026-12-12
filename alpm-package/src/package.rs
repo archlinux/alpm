@@ -165,11 +165,11 @@ impl TryFrom<&Path> for ExistingAbsoluteDir {
 /// - or adding one of the relative paths to the `builder` fails.
 // TODO(cleanup): Investigate the arithmetic_side_effects and indexing_slicing
 #[expect(clippy::arithmetic_side_effects, clippy::indexing_slicing)]
-fn append_relative_files<'c>(
-    mut builder: TarballBuilder<'c>,
+fn append_relative_files<'tarball_reader>(
+    mut builder: TarballBuilder<'tarball_reader>,
     mtree: &Mtree,
     input_paths: &InputPaths,
-) -> Result<TarballBuilder<'c>, crate::Error> {
+) -> Result<TarballBuilder<'tarball_reader>, crate::Error> {
     // Validate all paths using the ALPM-MTREE data before appending them to the builder.
     let mtree_path = PathBuf::from(MetadataFileName::Mtree.as_ref());
     let check_paths = {
@@ -281,9 +281,9 @@ pub struct Metadata {
 /// # Note
 ///
 /// Uses two lifetimes for the underlying [`TarballEntries`]
-pub struct PackageEntryIterator<'a, 'c> {
+pub struct PackageEntryIterator<'package_reader, 'tarball_reader> {
     /// The archive entries iterator that contains all of the archive's entries.
-    entries: TarballEntries<'a, 'c>,
+    entries: TarballEntries<'package_reader, 'tarball_reader>,
     /// Whether a `.BUILDINFO` file has been found.
     found_buildinfo: bool,
     /// Whether a `.MTREE` file has been found.
@@ -306,9 +306,9 @@ impl Debug for PackageEntryIterator<'_, '_> {
     }
 }
 
-impl<'a, 'c> PackageEntryIterator<'a, 'c> {
+impl<'package_reader, 'tarball_reader> PackageEntryIterator<'package_reader, 'tarball_reader> {
     /// Creates a new [`PackageEntryIterator`] from [`TarballEntries`].
-    pub fn new(entries: TarballEntries<'a, 'c>) -> Self {
+    pub fn new(entries: TarballEntries<'package_reader, 'tarball_reader>) -> Self {
         Self {
             entries,
             found_buildinfo: false,
@@ -319,7 +319,7 @@ impl<'a, 'c> PackageEntryIterator<'a, 'c> {
     }
 
     /// Return the inner [`TarballEntries`] iterator at the current iteration position.
-    pub fn into_inner(self) -> TarballEntries<'a, 'c> {
+    pub fn into_inner(self) -> TarballEntries<'package_reader, 'tarball_reader> {
         self.entries
     }
 
@@ -457,9 +457,9 @@ impl Iterator for PackageEntryIterator<'_, '_> {
 ///
 /// Uses two lifetimes for the underlying [`TarballEntries`] of [`PackageEntryIterator`]
 /// in the `entries` field.
-pub struct MetadataEntryIterator<'a, 'c> {
+pub struct MetadataEntryIterator<'pacakge_reader, 'tarball_reader> {
     /// The archive entries iterator that contains all archive's entries.
-    entries: PackageEntryIterator<'a, 'c>,
+    entries: PackageEntryIterator<'pacakge_reader, 'tarball_reader>,
     /// Whether a `.BUILDINFO` file has been found.
     found_buildinfo: bool,
     /// Whether a `.MTREE` file has been found.
@@ -479,9 +479,9 @@ impl Debug for MetadataEntryIterator<'_, '_> {
     }
 }
 
-impl<'a, 'c> MetadataEntryIterator<'a, 'c> {
+impl<'package_reader, 'tarball_reader> MetadataEntryIterator<'package_reader, 'tarball_reader> {
     /// Creates a new [`MetadataEntryIterator`] from a [`PackageEntryIterator`].
-    pub fn new(entries: PackageEntryIterator<'a, 'c>) -> Self {
+    pub fn new(entries: PackageEntryIterator<'package_reader, 'tarball_reader>) -> Self {
         Self {
             entries,
             found_buildinfo: false,
@@ -491,7 +491,7 @@ impl<'a, 'c> MetadataEntryIterator<'a, 'c> {
     }
 
     /// Return the inner [`PackageEntryIterator`] iterator at the current iteration position.
-    pub fn into_inner(self) -> PackageEntryIterator<'a, 'c> {
+    pub fn into_inner(self) -> PackageEntryIterator<'package_reader, 'tarball_reader> {
         self.entries
     }
 
@@ -683,14 +683,12 @@ impl Iterator for MetadataEntryIterator<'_, '_> {
 /// Please note that convenience methods on [`Package`] itself, such as
 /// [`Package::read_pkginfo`], are also provided for better ergonomics
 /// and ease of use.
-///
-/// The lifetimes `'c` is for the [`TarballReader`]
 #[derive(Debug)]
-pub struct PackageReader<'c>(TarballReader<'c>);
+pub struct PackageReader<'tarball_reader>(TarballReader<'tarball_reader>);
 
-impl<'c> PackageReader<'c> {
+impl<'tarball_reader> PackageReader<'tarball_reader> {
     /// Creates a new [`PackageReader`] from an [`TarballReader`].
-    pub fn new(tarball_reader: TarballReader<'c>) -> Self {
+    pub fn new(tarball_reader: TarballReader<'tarball_reader>) -> Self {
         Self(tarball_reader)
     }
 
@@ -745,7 +743,9 @@ impl<'c> PackageReader<'c> {
     /// # Errors
     ///
     /// Returns an error if the [`TarballEntries`] cannot be read from the package's tar archive.
-    pub fn raw_entries<'a>(&'a mut self) -> Result<TarballEntries<'a, 'c>, crate::Error> {
+    pub fn raw_entries<'package_reader>(
+        &'package_reader mut self,
+    ) -> Result<TarballEntries<'package_reader, 'tarball_reader>, crate::Error> {
         Ok(self.0.entries()?)
     }
 
@@ -779,7 +779,9 @@ impl<'c> PackageReader<'c> {
     /// [PKGINFO]: https://alpm.archlinux.page/specifications/PKGINFO.5.html
     /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
     /// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
-    pub fn entries<'a>(&'a mut self) -> Result<PackageEntryIterator<'a, 'c>, crate::Error> {
+    pub fn entries<'package_reader>(
+        &'package_reader mut self,
+    ) -> Result<PackageEntryIterator<'package_reader, 'tarball_reader>, crate::Error> {
         let entries = self.raw_entries()?;
         Ok(PackageEntryIterator::new(entries))
     }
@@ -802,9 +804,9 @@ impl<'c> PackageReader<'c> {
     /// [ALPM-MTREE]: https://alpm.archlinux.page/specifications/ALPM-MTREE.5.html
     /// [BUILDINFO]: https://alpm.archlinux.page/specifications/BUILDINFO.5.html
     /// [PKGINFO]: https://alpm.archlinux.page/specifications/PKGINFO.5.html
-    pub fn metadata_entries<'a>(
-        &'a mut self,
-    ) -> Result<MetadataEntryIterator<'a, 'c>, crate::Error> {
+    pub fn metadata_entries<'package_reader>(
+        &'package_reader mut self,
+    ) -> Result<MetadataEntryIterator<'package_reader, 'tarball_reader>, crate::Error> {
         let entries = self.entries()?;
         Ok(MetadataEntryIterator::new(entries))
     }
@@ -833,10 +835,12 @@ impl<'c> PackageReader<'c> {
     /// [PKGINFO]: https://alpm.archlinux.page/specifications/PKGINFO.5.html
     /// [alpm-install-scriptlet]: https://alpm.archlinux.page/specifications/alpm-install-scriptlet.5.html
     /// [alpm-package]: https://alpm.archlinux.page/specifications/alpm-package.7.html
-    pub fn data_entries<'a>(
-        &'a mut self,
-    ) -> Result<impl Iterator<Item = Result<TarballEntry<'a, 'c>, crate::Error>>, crate::Error>
-    {
+    pub fn data_entries<'package_reader>(
+        &'package_reader mut self,
+    ) -> Result<
+        impl Iterator<Item = Result<TarballEntry<'package_reader, 'tarball_reader>, crate::Error>>,
+        crate::Error,
+    > {
         let entries = self.raw_entries()?;
         Ok(entries.filter_map(move |entry| {
             let filter = (|| {
@@ -945,10 +949,10 @@ impl<'c> PackageReader<'c> {
     ///
     /// - [`PackageReader::data_entries`] fails to retrieve the data entries,
     /// - or retrieving the details of a data entry fails.
-    pub fn read_data_entry<'a, P: AsRef<Path>>(
-        &'a mut self,
+    pub fn read_data_entry<'package_reader, P: AsRef<Path>>(
+        &'package_reader mut self,
         path: P,
-    ) -> Result<Option<TarballEntry<'a, 'c>>, crate::Error> {
+    ) -> Result<Option<TarballEntry<'package_reader, 'tarball_reader>>, crate::Error> {
         for entry in self.data_entries()? {
             let entry = entry?;
             if entry.path() == path.as_ref() {
@@ -1130,7 +1134,9 @@ impl Package {
     /// # Errors
     ///
     /// Returns an error if `self` cannot be converted into a [`PackageReader`].
-    pub fn into_reader<'c>(self) -> Result<PackageReader<'c>, crate::Error> {
+    pub fn into_reader<'tarball_reader>(
+        self,
+    ) -> Result<PackageReader<'tarball_reader>, crate::Error> {
         PackageReader::try_from(self)
     }
 }
