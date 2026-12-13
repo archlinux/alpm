@@ -12,6 +12,7 @@ use alpm_mtree::{Mtree, mtree::v2::MTREE_PATH_PREFIX};
 use alpm_pkginfo::PackageInfo;
 use alpm_types::{
     Architecture,
+    CHANGELOG_FILE_NAME,
     FullVersion,
     INSTALL_SCRIPTLET_FILE_NAME,
     MetadataFileName,
@@ -274,6 +275,31 @@ fn get_install_scriptlet(
     Ok(Some(path))
 }
 
+/// Returns whether an [alpm-package-changelog] exists in an input directory.
+///
+/// # Errors
+///
+/// Returns an error if
+///
+/// - the file contents cannot be read to a buffer,
+/// - the hash digest of the file does not match that initially recorded in `mtree`,
+/// - or the file contents do not represent valid [alpm-install-scriptlet] data.
+///
+/// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
+fn get_changelog(input_dir: &InputDir, mtree: &Mtree) -> Result<Option<PathBuf>, crate::Error> {
+    debug!("Check that an alpm-package-changelog is valid if it exists in {input_dir:?}.");
+
+    let path = match compare_digests(mtree, input_dir, CHANGELOG_FILE_NAME) {
+        Err(crate::Error::Input(Error::FileIsMissing { .. })) => return Ok(None),
+        Err(error) => return Err(error),
+        Ok((path, _buf)) => path,
+    };
+
+    // TODO: Validate that the changelog has a trailing newline?
+
+    Ok(Some(path))
+}
+
 /// Returns a [`BuildInfo`] from a BUILDINFO file in an input directory.
 ///
 /// # Errors
@@ -508,6 +534,7 @@ pub struct PackageInput {
     mtree_digest: Sha256Checksum,
     input_dir: InputDir,
     scriptlet: Option<PathBuf>,
+    changelog: Option<PathBuf>,
     relative_paths: Vec<PathBuf>,
 }
 
@@ -592,6 +619,20 @@ impl PackageInput {
         self.scriptlet.as_deref()
     }
 
+    /// Returns the optional [alpm-package-changelog] of the [`PackageInput`] as [`Path`] reference.
+    ///
+    /// # Note
+    ///
+    /// The [alpm-package-changelog] path relates directly to an on-disk file tracked by the
+    /// [`PackageInput`]. This method provides access to the data as present during the creation
+    /// of the [`PackageInput`]. The on-disk file may have changed between creation of the
+    /// [`PackageInput`] and the call of this method.
+    ///
+    /// [alpm-package-changelog]: https://alpm.archlinux.page/specifications/alpm-package-changelog.5.html
+    pub fn changelog(&self) -> Option<&Path> {
+        self.changelog.as_deref()
+    }
+
     /// Returns all paths relative to the [`PackageInput`]'s input directory.
     pub fn relative_paths(&self) -> &[PathBuf] {
         &self.relative_paths
@@ -657,6 +698,8 @@ impl TryFrom<InputDir> for PackageInput {
 
         // Get optional scriptlet file.
         let scriptlet = get_install_scriptlet(&value, &mtree)?;
+        // Get optional changelog file.
+        let changelog = get_changelog(&value, &mtree)?;
 
         Ok(Self {
             build_info,
@@ -665,6 +708,7 @@ impl TryFrom<InputDir> for PackageInput {
             mtree_digest,
             input_dir: value,
             scriptlet,
+            changelog,
             relative_paths,
         })
     }
