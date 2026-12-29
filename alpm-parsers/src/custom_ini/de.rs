@@ -136,18 +136,19 @@ struct Deserializer {
     input: BTreeMap<String, Item>,
 }
 
-// Create a new deserializer from a string.
-//
-/// Parses a string of key-value pairs into a list of `Item` values.
-///
-/// Each line should be in the format `key=value`.
-/// If a key appears multiple times, its values are collected into a `List`.
-impl<'a> TryFrom<&'a str> for Deserializer {
-    type Error = Error;
+impl FromStr for Deserializer {
+    type Err = Error;
 
-    fn try_from(contents: &'a str) -> Result<Self> {
+    /// Creates a new [`Deserializer`] from a string slice.
+    ///
+    /// # Note
+    ///
+    /// Each line should be in the format `key=value`.
+    /// If a key appears multiple times, its values are collected into a [`Item::List`], else an
+    /// [`Item::Value`].
+    fn from_str(s: &str) -> std::prelude::v1::Result<Self, Self::Err> {
         let input = ini_file
-            .parse(contents)
+            .parse(s)
             .map_err(|err| Error::Custom(format!("{err}")))?;
 
         Ok(Deserializer { input })
@@ -339,7 +340,7 @@ impl IntoDeserializer<'_> for SeqItemDeserializer {
 /// - a deserializer cannot be created from `s`,
 /// - or the deserializer cannot be deserialized using [`Deserialize::deserialize`].
 pub fn from_str<T: DeserializeOwned>(s: &str) -> Result<T> {
-    let mut de = Deserializer::try_from(s)?;
+    let mut de = Deserializer::from_str(s)?;
     let value = Deserialize::deserialize(&mut de)?;
     Ok(value)
 }
