@@ -17,7 +17,7 @@ path = "src/main.rs"
 required-features = ["cli"]
 
 [features]
-cli = ["dep:clap", "dep:clap-verbosity-flag", "serde"]
+cli = ["dep:clap", "dep:clap-verbosity-flag", "dep:simplelog", "serde"]
 default = ["cli"]
 serde = ["dep:serde", "dep:serde_json"]
 
@@ -36,7 +36,7 @@ documented = "0.10.0"
 log.workspace = true
 serde = { optional = true, workspace = true }
 serde_json = { workspace = true, optional = true }
-simplelog.workspace = true
+simplelog = { workspace = true, optional = true }
 strum.workspace = true
 thiserror.workspace = true
 
